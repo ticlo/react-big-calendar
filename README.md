@@ -1,176 +1,38 @@
 # ticlo-big-calendar
 
-This project is forked from https://github.com/jquense/react-big-calendar
-It's intended to be used only by the [ticlo](https://github.com/ticlo/ticlo) project
+This fork of [react-big-calendar](https://github.com/jquense/react-big-calendar) provides the day, week, and month views in the [Ticlo](https://github.com/ticlo/ticlo) schedule editor. Ticlo supplies the calendar styles.
 
-An events calendar component built for React and designed for modern browsers (read: not IE) and uses flexbox over the classic tables-caption approach.
+Install with `pnpm add ticlo-big-calendar luxon`. Pass Luxon `DateTime` values for event boundaries. The localizer accepts an IANA timezone and a first weekday from 1 (Monday) to 7 (Sunday).
 
-<p align="center">
-  <img src="./assets/rbc-demo.gif" alt="Big Calendar Demo Image" />
-</p>
+```jsx
+import React from 'react';
+import { DateTime } from 'luxon';
+import { Calendar, luxonLocalizer } from 'ticlo-big-calendar';
 
-[**DEMO and Docs**](https://jquense.github.io/react-big-calendar/examples/index.html)
+const localizer = luxonLocalizer(DateTime, {
+  timezone: 'America/New_York',
+  firstDayOfWeek: 1,
+});
 
-Inspired by [Full Calendar](http://fullcalendar.io/).
-
-## Use and Setup
-
-`pnpm add react-big-calendar` or `npm install --save react-big-calendar`
-
-Include `react-big-calendar/lib/css/react-big-calendar.css` for styles, and make sure your calendar's container
-element has a height, or the calendar won't be visible. To provide your own custom styling, see the [Custom Styling](#custom-styling) topic.
-
-## Starters
-
-- [react-big-calendar](https://github.com/arecvlohe/rbc-starter)
-- [react-big-calendar with drag and drop](https://github.com/arecvlohe/rbc-with-dnd-starter)
-- [react-big-calendar with TypeScript and React hooks bundled with Vite](https://github.com/christopher-caldwell/react-big-calendar-demo)
-
-## Run examples locally
-
-```sh
-$ git clone git@github.com:jquense/react-big-calendar.git
-$ cd react-big-calendar
-$ pnpm install
-$ pnpm storybook
-```
-
-- Open [localhost:3000/examples/index.html](http://localhost:3000/examples/index.html).
-
-### Localization and Date Formatting
-
-`react-big-calendar` includes four options for handling the date formatting and culture localization, depending
-on your preference of DateTime libraries. You can use either the [Moment.js](https://momentjs.com/), [Globalize.js](https://github.com/jquery/globalize), [date-fns](https://date-fns.org/), [Day.tsx](https://day.js.org) localizers.
-
-Regardless of your choice, you **must** choose a localizer to use this library:
-
-#### Moment.js
-
-```js
-import { Calendar, momentLocalizer } from 'react-big-calendar'
-import moment from 'moment'
-
-const localizer = momentLocalizer(moment)
-
-const MyCalendar = (props) => (
-  <div>
+function Schedule({ events }) {
+  const [date, setDate] = React.useState(DateTime.now());
+  const [view, setView] = React.useState('week');
+  return (
     <Calendar
       localizer={localizer}
-      events={myEventsList}
-      startAccessor="start"
-      endAccessor="end"
+      date={date}
+      view={view}
+      onNavigate={setDate}
+      onView={setView}
+      events={events}
       style={{ height: 500 }}
     />
-  </div>
-)
-```
-
-#### Globalize.js v0.1.1
-
-```js
-import { Calendar, globalizeLocalizer } from 'react-big-calendar'
-import globalize from 'globalize'
-
-const localizer = globalizeLocalizer(globalize)
-
-const MyCalendar = (props) => (
-  <div>
-    <Calendar
-      localizer={localizer}
-      events={myEventsList}
-      startAccessor="start"
-      endAccessor="end"
-      style={{ height: 500 }}
-    />
-  </div>
-)
-```
-
-#### date-fns v2
-
-```js
-import { Calendar, dateFnsLocalizer } from 'react-big-calendar'
-import format from 'date-fns/format'
-import parse from 'date-fns/parse'
-import startOfWeek from 'date-fns/startOfWeek'
-import getDay from 'date-fns/getDay'
-import enUS from 'date-fns/locale/en-US'
-
-const locales = {
-  'en-US': enUS,
+  );
 }
-
-const localizer = dateFnsLocalizer({
-  format,
-  parse,
-  startOfWeek,
-  getDay,
-  locales,
-})
-
-const MyCalendar = (props) => (
-  <div>
-    <Calendar
-      localizer={localizer}
-      events={myEventsList}
-      startAccessor="start"
-      endAccessor="end"
-      style={{ height: 500 }}
-    />
-  </div>
-)
 ```
 
-#### Day.tsx
+Run `pnpm test` to build the package and run its regression tests.
 
-Note that the dayjsLocalizer extends Day.tsx with the following plugins:
+## Known limitation on daylight saving transitions
 
-- [IsBetween](https://day.js.org/docs/en/plugin/is-between)
-- [IsSameOrAfter](https://day.js.org/docs/en/plugin/is-same-or-after)
-- [IsSameOrBefore](https://day.js.org/docs/en/plugin/is-same-or-before)
-- [LocaleData](https://day.js.org/docs/en/plugin/locale-data)
-- [LocalizedFormat](https://day.js.org/docs/en/plugin/localized-format)
-- [MinMax](https://day.js.org/docs/en/plugin/min-max)
-- [UTC](https://day.js.org/docs/en/plugin/utc)
-
-```js
-import { Calendar, dayjsLocalizer } from 'react-big-calendar'
-import dayjs from 'dayjs'
-
-const localizer = dayjsLocalizer(dayjs)
-
-const MyCalendar = (props) => (
-  <div>
-    <Calendar
-      localizer={localizer}
-      events={myEventsList}
-      startAccessor="start"
-      endAccessor="end"
-      style={{ height: 500 }}
-    />
-  </div>
-)
-```
-
-## Custom Styling
-
-Out of the box, you can include the compiled CSS files and be up and running. But, sometimes, you may want to style
-Big Calendar to match your application styling. For this reason, SASS files are included with Big Calendar.
-
-```
-  @import 'react-big-calendar/lib/sass/styles';
-  @import 'react-big-calendar/lib/addons/dragAndDrop/styles'; // if using DnD
-```
-
-SASS implementation provides a `variables` file containing color and sizing variables that you can
-update to fit your application. _Note:_ Changing and/or overriding styles can cause rendering issues with your
-Big Calendar. Carefully test each change accordingly.
-
-## Join The Community
-
-Help us improve Big Calendar! Join us on [Slack](https://join.slack.com/t/bigcalendar/shared_invite/zt-2idl5rs6c-qjCYJxeEWxTpXEf7D8x1Eg).
-(Slack invite links do expire. If you can't get in, just file an issue and we'll get a new link.)
-
-## Translations
-
-- [العربية](/docs/README-ar.md)
+Day and week views count slots using elapsed minutes but place them using local clock times. In `America/New_York`, with 30-minute slots, the last slot on March 8, 2026 starts at 22:30. On November 1, 2026 the grid shows 01:30 once and extends to 00:30 the next day.

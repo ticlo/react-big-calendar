@@ -25,7 +25,7 @@ import {
   minutes,
   isJustDate,
 } from './utils/dates';
-import type { Culture, Format, Messages } from './types'; // eslint-disable-line no-unused-vars
+import type { Culture, DateRange, Format, Messages } from './types'; // eslint-disable-line no-unused-vars
 
 const localePropType = PropTypes.oneOfType([PropTypes.string, PropTypes.func]);
 
@@ -162,7 +162,11 @@ function startAndEndAreDateOnly(start, end) {
 export class DateLocalizer {
   propType: typeof PropTypes.string;
   formats: { [key: string]: Format };
-  format: (value: DateTime, format: Format, culture?: Culture) => string;
+  format: (
+    value: DateTime | DateRange,
+    format: Format,
+    culture?: Culture
+  ) => string;
   startOfWeek: (culture?: Culture) => number;
   merge: (date: DateTime, time: DateTime) => DateTime;
   inRange: (

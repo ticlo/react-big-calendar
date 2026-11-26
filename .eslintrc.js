@@ -20,6 +20,11 @@ module.exports = {
   },
   overrides: [
     {
+      files: ['*.ts', '*.tsx'],
+      // The lint script uses TypeScript to check unused types and values.
+      rules: { 'no-unused-vars': 'off' },
+    },
+    {
       // or whatever matches stories specified in .storybook/main.js
       files: ['*.stories.@(js|jsx|mjs|cjs)'],
       rules: {

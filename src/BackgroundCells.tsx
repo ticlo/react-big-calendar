@@ -192,6 +192,10 @@ class BackgroundCells extends React.Component<
       selectorClicksHandler(point, 'doubleClick')
     );
 
+    selector.on('reset', () => {
+      if (this.state.selecting) this.setState({ selecting: false });
+    });
+
     selector.on('select', (bounds) => {
       const { startIdx, endIdx } = this.state;
       this._selectSlot({

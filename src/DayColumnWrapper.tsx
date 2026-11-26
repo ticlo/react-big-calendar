@@ -1,13 +1,12 @@
 import React from 'react';
 
-const DayColumnWrapper = ({ children, className, style, innerRef }) => {
+export default React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement>
+>(function DayColumnWrapper({ children, className, style }, ref) {
   return (
-    <div className={className} style={style} ref={innerRef}>
+    <div className={className} style={style} ref={ref}>
       {children}
     </div>
   );
-};
-
-export default React.forwardRef<HTMLDivElement, any>((props, ref) => (
-  <DayColumnWrapper {...props} innerRef={ref} />
-));
+});

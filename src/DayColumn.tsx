@@ -58,16 +58,6 @@ interface DayColumnState {
 class DayColumn extends React.Component<DayColumnProps, DayColumnState> {
   private slotMetrics: any;
   private containerRef: React.RefObject<HTMLDivElement>;
-  private _selectTimer: any;
-  private _pendingSelection: any[];
-  private _resizeListener: any;
-  private _scrollRatio: any;
-  private _updatingOverflow: any;
-  private _selectableDelete: any;
-  private _selectRect: any;
-  private _isTouch: any;
-  private _initialEventData: any;
-  private _lastClickData: any;
   private _selector: any;
   private _initialSlot: any;
   private _timeIndicatorTimeout: any;

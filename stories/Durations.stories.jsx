@@ -1,20 +1,6 @@
 import React from 'react'
-import {
-  Calendar,
-  Views,
-  globalizeLocalizer,
-  luxonLocalizer,
-} from '../src'
-
 import { DateTime } from 'luxon'
-import globalize from 'globalize'
-
-const localizers = {
-  globalize: globalizeLocalizer(globalize),
-  luxon: luxonLocalizer(DateTime, { firstDayOfWeek: 7 }),
-}
-
-const DraggableCalendar = Calendar
+import { Calendar, Views } from './helpers'
 
 export default {
   title: 'Additional Examples/Event Durations',
@@ -28,23 +14,11 @@ export default {
   ],
 }
 
-const Template = ({ localizer: loc = 'luxon', ...args }) => {
-  const localizer = localizers[loc]
-  return <DraggableCalendar localizer={localizer} {...args} />
-}
+const Template = (args) => <Calendar {...args} />
 
 export const DaylightSavingsStarts = Template.bind({})
-DaylightSavingsStarts.argTypes = {
-  localizer: {
-    options: ['globalize', 'luxon'],
-    control: {
-      type: 'select',
-    },
-  },
-}
 DaylightSavingsStarts.args = {
   defaultView: Views.DAY,
-  localizer: 'luxon',
   min: DateTime.fromObject({ hour: 0, minute: 0 }).toJSDate(),
   max: DateTime.fromObject({ hour: 23, minute: 59 }).toJSDate(),
   events: [
@@ -71,17 +45,8 @@ DaylightSavingsStarts.args = {
 }
 
 export const DaylightSavingsStartsAfter2Am = Template.bind({})
-DaylightSavingsStartsAfter2Am.argTypes = {
-  localizer: {
-    options: ['globalize', 'luxon'],
-    control: {
-      type: 'select',
-    },
-  },
-}
 DaylightSavingsStartsAfter2Am.args = {
   defaultView: Views.DAY,
-  localizer: 'luxon',
   min: DateTime.fromObject({ hour: 3, minute: 0 }).toJSDate(),
   max: DateTime.fromObject({ hour: 23, minute: 59 }).toJSDate(),
   events: [
@@ -108,17 +73,8 @@ DaylightSavingsStartsAfter2Am.args = {
 }
 
 export const DaylightSavingsEnds = Template.bind({})
-DaylightSavingsEnds.argTypes = {
-  localizer: {
-    options: ['globalize', 'luxon'],
-    control: {
-      type: 'select',
-    },
-  },
-}
 DaylightSavingsEnds.args = {
   defaultView: Views.DAY,
-  localizer: 'luxon',
   min: DateTime.fromObject({ hour: 0, minute: 0 }).toJSDate(),
   max: DateTime.fromObject({ hour: 23, minute: 59 }).toJSDate(),
   events: [
@@ -145,17 +101,8 @@ DaylightSavingsEnds.args = {
 }
 
 export const DaylightSavingsEndsAfter2Am = Template.bind({})
-DaylightSavingsEndsAfter2Am.argTypes = {
-  localizer: {
-    options: ['globalize', 'luxon'],
-    control: {
-      type: 'select',
-    },
-  },
-}
 DaylightSavingsEndsAfter2Am.args = {
   defaultView: Views.DAY,
-  localizer: 'luxon',
   min: DateTime.fromObject({ hour: 3, minute: 0 }).toJSDate(),
   max: DateTime.fromObject({ hour: 23, minute: 59 }).toJSDate(),
   events: [

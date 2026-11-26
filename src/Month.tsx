@@ -76,11 +76,9 @@ class MonthView extends React.Component<MonthViewProps, MonthViewState> {
   static title: any;
   private containerRef: React.RefObject<HTMLDivElement>;
   private slotRowRef: React.RefObject<any>;
-  private _bgRows: any[];
   private _pendingSelection: any[];
   private _selectTimer: any;
   private _resizeListener: any;
-  private _weekCount: number;
   constructor(props: MonthViewProps) {
     super(props);
 
@@ -92,7 +90,6 @@ class MonthView extends React.Component<MonthViewProps, MonthViewState> {
     this.containerRef = createRef();
     this.slotRowRef = createRef();
 
-    this._bgRows = [];
     this._pendingSelection = [];
   }
 
@@ -127,6 +124,7 @@ class MonthView extends React.Component<MonthViewProps, MonthViewState> {
   }
 
   componentWillUnmount() {
+    clearTimeout(this._selectTimer);
     window.removeEventListener('resize', this._resizeListener, false);
   }
 
@@ -138,8 +136,6 @@ class MonthView extends React.Component<MonthViewProps, MonthViewState> {
     let { date, localizer, className, culture } = this.props,
       month = localizer.visibleDays(date, culture),
       weeks = chunk(month, 7);
-
-    this._weekCount = weeks.length;
 
     return (
       <div

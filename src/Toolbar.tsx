@@ -1,8 +1,7 @@
 import React from 'react';
 import clsx from 'clsx';
 import { navigate } from './utils/constants';
-import { DateLocalizer } from './localizer';
-import { NavigateAction, ToolbarProps, View, ViewsProps } from './types';
+import type { NavigateAction, ToolbarProps, View } from './types';
 
 class Toolbar extends React.Component<ToolbarProps> {
   render() {

@@ -1,24 +1,6 @@
-import { DateTime } from 'luxon';
+import { DateTime, type DateTimeUnit, type DurationUnit } from 'luxon';
 import { DateLocalizer } from '../localizer';
 import type { Culture, DateRange, Formats, Messages } from '../types';
-
-type DateUnit =
-  | 'year'
-  | 'month'
-  | 'week'
-  | 'day'
-  | 'hour'
-  | 'minute'
-  | 'second'
-  | 'millisecond'
-  | 'years'
-  | 'months'
-  | 'weeks'
-  | 'days'
-  | 'hours'
-  | 'minutes'
-  | 'seconds'
-  | 'milliseconds';
 
 function pluralizeUnit(unit: string): string {
   return /s$/.test(unit) ? unit : unit + 's';
@@ -163,41 +145,21 @@ export default function luxonLocalizer(
   ): [DateTime, DateTime, string | undefined] {
     const datePart = fixUnit(unit);
     const dtA = datePart
-      ? fromJSDate(a, this).startOf(datePart as keyof DateTime)
+      ? fromJSDate(a, this).startOf(datePart as DateTimeUnit)
       : fromJSDate(a, this);
     const dtB = datePart
-      ? fromJSDate(b, this).startOf(datePart as keyof DateTime)
+      ? fromJSDate(b, this).startOf(datePart as DateTimeUnit)
       : fromJSDate(b, this);
     return [dtA, dtB, datePart];
   }
 
-  // Since Luxon (and current Intl API) has no support
-  // for culture based weekInfo, we need to handle
-  // the start of the week differently
-  // depending on locale, the firstDayOfWeek could also be Saturday, Sunday or Monday
-  function startOfDTWeek(dtObj: DateTime): DateTime {
-    const weekday = dtObj.weekday;
-    if (weekday === firstDayOfWeek) {
-      return dtObj.startOf('day'); // already beginning of week
-    } else if (firstDayOfWeek === 1) {
-      return dtObj.startOf('week'); // fow is Monday, which is Luxon default
-    }
-    const diff =
-      firstDayOfWeek === 7 ? weekday : weekday + (7 - firstDayOfWeek);
-    return dtObj.minus({ day: diff }).startOf('day');
+  function startOfDTWeek(date: DateTime): DateTime {
+    const daysSinceStart = (date.weekday - firstDayOfWeek + 7) % 7;
+    return date.minus({ days: daysSinceStart }).startOf('day');
   }
 
-  function endOfDTWeek(dtObj: DateTime): DateTime {
-    const weekday = dtObj.weekday;
-    const eow = firstDayOfWeek === 1 ? 7 : firstDayOfWeek - 1;
-    if (weekday === eow) {
-      return dtObj.endOf('day'); // already last day of the week
-    } else if (firstDayOfWeek === 1) {
-      return dtObj.endOf('week'); // use Luxon default (Sunday)
-    }
-    const fromDate =
-      firstDayOfWeek > eow ? dtObj.plus({ day: firstDayOfWeek - eow }) : dtObj;
-    return fromDate.set({ weekday: eow }).endOf('day');
+  function endOfDTWeek(date: DateTime): DateTime {
+    return startOfDTWeek(date).plus({ days: 6 }).endOf('day');
   }
 
   // This returns a DateTime instance
@@ -212,7 +174,7 @@ export default function luxonLocalizer(
       const dt = fromJSDate(date, this);
       return datePart.includes('week')
         ? startOfDTWeek(dt)
-        : dt.startOf(datePart as keyof DateTime);
+        : dt.startOf(datePart as DateTimeUnit);
     }
     return fromJSDate(date, this);
   }
@@ -242,7 +204,7 @@ export default function luxonLocalizer(
       const dt = fromJSDate(date, this);
       return datePart.includes('week')
         ? endOfDTWeek(dt)
-        : dt.endOf(datePart as keyof DateTime);
+        : dt.endOf(datePart as DateTimeUnit);
     }
     return fromJSDate(date, this);
   }
@@ -408,7 +370,7 @@ export default function luxonLocalizer(
     const dtB = fromJSDate(b, this);
     return Math.floor(
       dtB
-        .diff(dtA, datePart as keyof DateTime, {
+        .diff(dtA, datePart as DurationUnit, {
           conversionAccuracy: 'longterm',
         })
         .toObject()[datePart as string] as number
@@ -491,7 +453,7 @@ export default function luxonLocalizer(
 
   function continuesAfter(
     this: DateLocalizer,
-    start: DateTime,
+    _start: DateTime,
     end: DateTime,
     last: DateTime
   ): boolean {
@@ -574,29 +536,6 @@ export default function luxonLocalizer(
     return dt.hasSame(dt2, 'day');
   }
 
-  /**
-   * This method, called once in the localizer constructor, is used by eventLevels
-   * 'eventSegments()' to assist in determining the 'span' of the event in the display,
-   * specifically when using a timezone that is greater than the browser native timezone.
-   * @returns number
-   */
-  function browserTZOffset(this: DateLocalizer): number {
-    /**
-     * Date.prototype.getTimezoneOffset horrifically flips the positive/negative from
-     * what you see in it's string, so we have to jump through some hoops to get a value
-     * we can actually compare.
-     */
-    const dt = new Date();
-    const neg = /-/.test(dt.toString()) ? '-' : '';
-    const dtOffset = dt.getTimezoneOffset();
-    const comparator = Number(`${neg}${Math.abs(dtOffset)}`);
-    // moment correctly provides positive/negative offset, as expected
-    const mtOffset = DateTimeClass.local().setZone(
-      this.timezone || defaultTimezone
-    ).offset;
-    return mtOffset > comparator ? 1 : 0;
-  }
-
   const spec = {
     timezone: validatedTimezone,
     format(
@@ -649,7 +588,6 @@ export default function luxonLocalizer(
     inEventRange: inEventRange,
     isSameDate: isSameDate,
     daySpan: daySpan,
-    browserTZOffset: browserTZOffset,
     getTimezoneOffset(this: DateLocalizer, value: DateTime): number {
       return -fromJSDate(value, this).offset;
     },

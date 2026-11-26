@@ -1,8 +1,3 @@
-const getKey = ({ min, max, step, slots, localizer }) =>
-  `${+localizer.startOf(min, 'minutes')}` +
-  `${+localizer.startOf(max, 'minutes')}` +
-  `${step}-${slots}`;
-
 export function getSlotMetrics({
   min: start,
   max: end,
@@ -10,14 +5,6 @@ export function getSlotMetrics({
   timeslots,
   localizer,
 }) {
-  const key = getKey({
-    min: start,
-    max: end,
-    step,
-    slots: timeslots,
-    localizer,
-  });
-
   // DST differences are handled inside the localizer
   const totalMin = 1 + localizer.getTotalMin(start, end);
   const minutesFromMidnight = localizer.getMinutesFromMidnight(start);
@@ -59,17 +46,26 @@ export function getSlotMetrics({
   return {
     groups,
     update(args) {
-      if (getKey(args) !== key) return getSlotMetrics(args);
-      return this;
+      if (
+        +args.min === +start &&
+        +args.max === +end &&
+        args.min.zoneName === start.zoneName &&
+        args.max.zoneName === end.zoneName &&
+        args.step === step &&
+        args.timeslots === timeslots &&
+        args.localizer === localizer
+      )
+        return this;
+      return getSlotMetrics(args);
     },
 
     dateIsInGroup(date, groupIndex) {
       const nextGroup = groups[groupIndex + 1];
-      return localizer.inRange(
-        date,
-        groups[groupIndex][0],
-        nextGroup ? nextGroup[0] : end,
-        'minutes'
+      return (
+        localizer.gte(date, groups[groupIndex][0], 'minutes') &&
+        (nextGroup
+          ? localizer.lt(date, nextGroup[0], 'minutes')
+          : localizer.lte(date, end, 'minutes'))
       );
     },
 
@@ -140,9 +136,9 @@ export function getSlotMetrics({
       return {
         top,
         height: (rangeEndMin / (step * numSlots)) * 100 - top,
-        start: positionFromDate(rangeStart),
+        start: rangeStartMin,
         startDate: rangeStart,
-        end: positionFromDate(rangeEnd),
+        end: rangeEndMin,
         endDate: rangeEnd,
       };
     },

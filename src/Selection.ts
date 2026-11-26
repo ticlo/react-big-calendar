@@ -52,13 +52,8 @@ class Selection {
   validContainers: any[];
   selecting: boolean;
   isDetached: boolean;
-  _initialEvent: any;
   _listeners: any;
   _removeTouchMoveWindowListener: any;
-  _removeKeyDownListener: any;
-  _removeKeyUpListener: any;
-  _removeDropFromOutsideListener: any;
-  _removeDragOverFromOutsideListener: any;
   _onInitialEventListener: any;
   _initialEventData: any;
   _selectRect: any;
@@ -67,13 +62,11 @@ class Selection {
   _removeEndListener: any;
   _onEscListener: any;
   _removeMoveListener: any;
-  ctrl: boolean;
 
   constructor(
     node,
     { global = false, longPressThreshold = 250, validContainers = [] } = {}
   ) {
-    this._initialEvent = null;
     this.selecting = false;
     this.isDetached = false;
     this.container = node;
@@ -86,30 +79,12 @@ class Selection {
     this._handleInitialEvent = this._handleInitialEvent.bind(this);
     this._handleMoveEvent = this._handleMoveEvent.bind(this);
     this._handleTerminatingEvent = this._handleTerminatingEvent.bind(this);
-    this._keyListener = this._keyListener.bind(this);
-    this._dropFromOutsideListener = this._dropFromOutsideListener.bind(this);
-    this._dragOverFromOutsideListener =
-      this._dragOverFromOutsideListener.bind(this);
-
     // Fixes an iOS 10 bug where scrolling could not be prevented on the window.
     // https://github.com/metafizzy/flickity/issues/457#issuecomment-254501356
     this._removeTouchMoveWindowListener = addEventListener(
       'touchmove',
       () => {},
       window
-    );
-    this._removeKeyDownListener = addEventListener(
-      'keydown',
-      this._keyListener
-    );
-    this._removeKeyUpListener = addEventListener('keyup', this._keyListener);
-    this._removeDropFromOutsideListener = addEventListener(
-      'drop',
-      this._dropFromOutsideListener
-    );
-    this._removeDragOverFromOutsideListener = addEventListener(
-      'dragover',
-      this._dragOverFromOutsideListener
     );
     this._addInitialEventListener();
   }
@@ -137,7 +112,6 @@ class Selection {
   }
 
   teardown() {
-    this._initialEvent = null;
     this._initialEventData = null;
     this._selectRect = null;
     this.selecting = false;
@@ -150,12 +124,6 @@ class Selection {
     this._removeEndListener && this._removeEndListener();
     this._onEscListener && this._onEscListener();
     this._removeMoveListener && this._removeMoveListener();
-    this._removeKeyUpListener && this._removeKeyUpListener();
-    this._removeKeyDownListener && this._removeKeyDownListener();
-    this._removeDropFromOutsideListener &&
-      this._removeDropFromOutsideListener();
-    this._removeDragOverFromOutsideListener &&
-      this._removeDragOverFromOutsideListener();
   }
 
   isSelected(node) {
@@ -244,34 +212,7 @@ class Selection {
     };
   }
 
-  _dropFromOutsideListener(e) {
-    const { pageX, pageY, clientX, clientY } = getEventCoordinates(e);
-
-    this.emit('dropFromOutside', {
-      x: pageX,
-      y: pageY,
-      clientX: clientX,
-      clientY: clientY,
-    });
-
-    e.preventDefault();
-  }
-
-  _dragOverFromOutsideListener(e) {
-    const { pageX, pageY, clientX, clientY } = getEventCoordinates(e);
-
-    this.emit('dragOverFromOutside', {
-      x: pageX,
-      y: pageY,
-      clientX: clientX,
-      clientY: clientY,
-    });
-
-    e.preventDefault();
-  }
-
   _handleInitialEvent(e) {
-    this._initialEvent = e;
     if (this.isDetached) {
       return;
     }
@@ -367,19 +308,15 @@ class Selection {
   _handleTerminatingEvent(e) {
     const selecting = this.selecting;
     const bounds = this._selectRect;
-    // If it's not in selecting state, it's a click event
-    if (!selecting && e.type.includes('key')) {
-      e = this._initialEvent;
-    }
+    if (e.type === 'keydown' && e.key !== 'Escape') return;
 
     this.selecting = false;
     this._removeEndListener && this._removeEndListener();
+    this._onEscListener && this._onEscListener();
     this._removeMoveListener && this._removeMoveListener();
 
     this._selectRect = null;
-    this._initialEvent = null;
     this._initialEventData = null;
-    if (!e) return;
 
     let inRoot = !this.container || contains(this.container(), e.target);
     let isWithinValidContainer = this._isWithinValidContainer(e);
@@ -466,10 +403,6 @@ class Selection {
     }
 
     e.preventDefault();
-  }
-
-  _keyListener(e) {
-    this.ctrl = e.metaKey || e.ctrlKey;
   }
 
   isClick(pageX, pageY) {

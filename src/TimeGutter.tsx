@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import type { DateTime } from 'luxon';
 import { DateLocalizer } from './localizer';
 import clsx from 'clsx';
@@ -63,52 +63,14 @@ const TimeGutter = ({
   gutterRef,
 }: TimeGutterProps) => {
   const { timeGutterWrapper: TimeGutterWrapper } = components;
-  const { start, end } = useMemo(
-    () => adjustForDST({ min, max, localizer }),
+  const slotMetrics = useMemo(() => {
+    const { start, end } = adjustForDST({ min, max, localizer });
+    return getSlotMetrics({ min: start, max: end, timeslots, step, localizer });
+    // The time grid creates equivalent min and max objects on each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [+min, +max, localizer]
-  );
-  const [slotMetrics, setSlotMetrics] = useState(
-    getSlotMetrics({
-      min: start,
-      max: end,
-      timeslots,
-      step,
-      localizer,
-    })
-  );
+  }, [+min, +max, min.zoneName, max.zoneName, timeslots, step, localizer]);
 
-  useEffect(() => {
-    if (slotMetrics) {
-      setSlotMetrics(
-        slotMetrics.update({
-          min: start,
-          max: end,
-          timeslots,
-          step,
-          localizer,
-        })
-      );
-    }
-    /**
-     * We don't want this to fire when slotMetrics is updated as it would recursively bomb
-     */
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [+start, +end, timeslots, step]);
-
-  const renderSlot = useCallback(
-    (value, idx) => {
-      if (idx) return null; // don't return the first (0) idx
-
-      const isNow = slotMetrics.dateIsInGroup(getNow(), idx);
-      return (
-        <span className={clsx('rbc-label', isNow && 'rbc-now')}>
-          {localizer.format(value, 'timeGutterFormat')}
-        </span>
-      );
-    },
-    [slotMetrics, localizer, getNow]
-  );
+  const now = getNow();
 
   return (
     <TimeGutterWrapper slotMetrics={slotMetrics}>
@@ -120,7 +82,18 @@ const TimeGutter = ({
               group={grp}
               resource={resource}
               components={components}
-              renderSlot={renderSlot}
+              renderSlot={(value, slotIndex) =>
+                slotIndex === 0 && (
+                  <span
+                    className={clsx(
+                      'rbc-label',
+                      slotMetrics.dateIsInGroup(now, idx) && 'rbc-now'
+                    )}
+                  >
+                    {localizer.format(value, 'timeGutterFormat')}
+                  </span>
+                )
+              }
               getters={getters}
             />
           );
@@ -130,6 +103,6 @@ const TimeGutter = ({
   );
 };
 
-export default React.forwardRef<HTMLDivElement, any>((props, ref) => (
+export default React.forwardRef<HTMLDivElement, TimeGutterProps>((props, ref) => (
   <TimeGutter gutterRef={ref} {...props} />
 ));

@@ -92,8 +92,8 @@ function Pop({
           slotStart={slotStart}
           slotEnd={slotEnd}
           selected={isSelected(event, selected)}
-          draggable={true}
-          onDragStart={() => handleDragStart(event)}
+          draggable={!!handleDragStart}
+          onDragStart={handleDragStart && (() => handleDragStart(event))}
           onDragEnd={() => show()}
         />
       ))}
@@ -101,33 +101,10 @@ function Pop({
   );
 }
 
-interface PopupProps {
-  accessors: object;
-  getters: object;
-  selected?: object;
-  components: object;
-  localizer: object;
-  position: object;
-  show: (...args: unknown[]) => unknown;
-  events: unknown[];
-  slotStart: Date;
-  slotEnd?: Date;
-  onSelect?: (...args: unknown[]) => unknown;
-  onDoubleClick?: (...args: unknown[]) => unknown;
-  onKeyPress?: (...args: unknown[]) => unknown;
-  handleDragStart?: (...args: unknown[]) => unknown;
-  style?: object;
-  offset?: {
-    x?: number;
-    y?: number;
-  };
-  containerRef?: any;
-  target?: any;
-}
-
-const Popup = React.forwardRef<any, any>((props, ref) => (
-  <Pop {...props} popperRef={ref} />
-));
+const Popup = React.forwardRef<
+  HTMLDivElement,
+  Omit<React.ComponentProps<typeof Pop>, 'popperRef'>
+>((props, ref) => <Pop {...props} popperRef={ref} />);
 Popup.displayName = 'Popup';
 
 export default Popup;

@@ -79,9 +79,6 @@ export default class TimeGrid extends Component<TimeGridProps, any> {
   private _updatingOverflow: boolean;
   private rafHandle: any;
   private measureGutterAnimationFrameRequest: any;
-  private slots: number;
-  private _selectTimer: any;
-  private _pendingSelection: any[];
 
   constructor(props) {
     super(props);
@@ -137,18 +134,14 @@ export default class TimeGrid extends Component<TimeGridProps, any> {
   }
 
   handleKeyPressEvent = (event: any, e: React.SyntheticEvent) => {
-    this.clearSelection();
     notify(this.props.onKeyPressEvent, [event, e]);
   };
 
   handleSelectEvent = (event: any, e: React.SyntheticEvent) => {
-    //cancel any pending selections so only the event click goes through.
-    this.clearSelection();
     notify(this.props.onSelectEvent, [event, e]);
   };
 
   handleDoubleClickEvent = (event: any, e: React.SyntheticEvent) => {
-    this.clearSelection();
     notify(this.props.onDoubleClickEvent, [event, e]);
   };
 
@@ -160,7 +153,6 @@ export default class TimeGrid extends Component<TimeGridProps, any> {
       getDrilldownView,
       doShowMoreDrillDown,
     } = this.props;
-    this.clearSelection();
 
     if (popup) {
       let position = getPosition(cell, this.containerRef.current);
@@ -270,8 +262,6 @@ export default class TimeGrid extends Component<TimeGridProps, any> {
 
     let start = range[0],
       end = range[range.length - 1];
-
-    this.slots = range.length;
 
     let allDayEvents = [],
       rangeEvents = [],
@@ -411,11 +401,6 @@ export default class TimeGrid extends Component<TimeGridProps, any> {
       overlay: null,
     });
   };
-
-  clearSelection() {
-    clearTimeout(this._selectTimer);
-    this._pendingSelection = [];
-  }
 
   measureGutter() {
     if (this.measureGutterAnimationFrameRequest) {

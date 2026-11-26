@@ -20,8 +20,7 @@ export type DateRangeFormatFunction = (
   localizer?: DateLocalizer
 ) => string;
 export type DateFormat = string | DateFormatFunction;
-// Alias for backward compatibility if needed, but DateFormat is preferred
-export type Format = DateFormat;
+export type Format = DateFormat | DateRangeFormatFunction;
 
 export type DayPropGetter = (
   date: DateTime,
